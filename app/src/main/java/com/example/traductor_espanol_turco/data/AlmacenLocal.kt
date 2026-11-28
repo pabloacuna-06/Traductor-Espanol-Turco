@@ -17,15 +17,13 @@ class AlmacenLocal(private val context: Context) {
 
     private val claveNombre = stringPreferencesKey("perfil_nombre")
     private val claveCorreo = stringPreferencesKey("perfil_correo")
-    private val claveEdad = stringPreferencesKey("perfil_edad")
     private val claveFavoritos = stringSetPreferencesKey("favoritos_ids")
 
     // Perfil guardado (si no hay nada, devuelve un perfil vacío)
     val perfil: Flow<Perfil> = context.dataStore.data.map { datos ->
         Perfil(
             nombre = datos[claveNombre] ?: "",
-            correo = datos[claveCorreo] ?: "",
-            edad = datos[claveEdad] ?: ""
+            correo = datos[claveCorreo] ?: ""
         )
     }
 
@@ -33,7 +31,6 @@ class AlmacenLocal(private val context: Context) {
         context.dataStore.edit { datos ->
             datos[claveNombre] = perfil.nombre
             datos[claveCorreo] = perfil.correo
-            datos[claveEdad] = perfil.edad
         }
     }
 
