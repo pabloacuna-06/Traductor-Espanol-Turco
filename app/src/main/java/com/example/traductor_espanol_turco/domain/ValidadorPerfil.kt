@@ -4,11 +4,10 @@ import com.example.traductor_espanol_turco.model.ErrorPerfil
 
 data class ResultadoValidacionPerfil(
     val errorNombre: ErrorPerfil? = null,
-    val errorCorreo: ErrorPerfil? = null,
-    val errorEdad: ErrorPerfil? = null
+    val errorCorreo: ErrorPerfil? = null
 ) {
     val esValido: Boolean
-        get() = errorNombre == null && errorCorreo == null && errorEdad == null
+        get() = errorNombre == null && errorCorreo == null
 }
 
 object ValidadorPerfil {
@@ -17,13 +16,10 @@ object ValidadorPerfil {
 
     fun validar(
         nombre: String,
-        correo: String,
-        edad: String
+        correo: String
     ): ResultadoValidacionPerfil {
         val nombreLimpio = nombre.trim()
         val correoLimpio = correo.trim()
-        val edadLimpia = edad.trim()
-        val edadNumero = edadLimpia.toIntOrNull()
 
         val errorNombre = when {
             nombreLimpio.isEmpty() -> ErrorPerfil.NOMBRE_OBLIGATORIO
@@ -37,17 +33,9 @@ object ValidadorPerfil {
             else -> null
         }
 
-        val errorEdad = when {
-            edadLimpia.isEmpty() -> ErrorPerfil.EDAD_OBLIGATORIA
-            edadNumero == null -> ErrorPerfil.EDAD_NO_NUMERICA
-            edadNumero !in 5..120 -> ErrorPerfil.EDAD_FUERA_DE_RANGO
-            else -> null
-        }
-
         return ResultadoValidacionPerfil(
             errorNombre = errorNombre,
-            errorCorreo = errorCorreo,
-            errorEdad = errorEdad
+            errorCorreo = errorCorreo
         )
     }
 }
