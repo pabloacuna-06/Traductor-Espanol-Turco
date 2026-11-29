@@ -14,44 +14,34 @@ class ValidadorPerfilTest {
     fun `perfil correcto es valido`() {
         val resultado = ValidadorPerfil.validar(
             nombre = "Cristóbal",
-            correo = "cristobal@example.com",
-            edad = "20"
+            correo = "cristobal@example.com"
         )
 
         assertTrue(resultado.esValido)
         assertNull(resultado.errorNombre)
         assertNull(resultado.errorCorreo)
-        assertNull(resultado.errorEdad)
     }
 
     @Test
     fun `campos vacios muestran errores obligatorios`() {
-        val resultado = ValidadorPerfil.validar(" ", " ", " ")
+        val resultado = ValidadorPerfil.validar(" ", " ")
 
         assertFalse(resultado.esValido)
         assertEquals(ErrorPerfil.NOMBRE_OBLIGATORIO, resultado.errorNombre)
         assertEquals(ErrorPerfil.CORREO_OBLIGATORIO, resultado.errorCorreo)
-        assertEquals(ErrorPerfil.EDAD_OBLIGATORIA, resultado.errorEdad)
+    }
+
+    @Test
+    fun `nombre muy corto es rechazado`() {
+        val resultado = ValidadorPerfil.validar("A", "ana@example.com")
+
+        assertEquals(ErrorPerfil.NOMBRE_CORTO, resultado.errorNombre)
     }
 
     @Test
     fun `correo invalido es rechazado`() {
-        val resultado = ValidadorPerfil.validar("Ana", "correo-invalido", "20")
+        val resultado = ValidadorPerfil.validar("Ana", "correo-invalido")
 
         assertEquals(ErrorPerfil.CORREO_INVALIDO, resultado.errorCorreo)
-    }
-
-    @Test
-    fun `edad no numerica es rechazada`() {
-        val resultado = ValidadorPerfil.validar("Ana", "ana@example.com", "veinte")
-
-        assertEquals(ErrorPerfil.EDAD_NO_NUMERICA, resultado.errorEdad)
-    }
-
-    @Test
-    fun `edad fuera de rango es rechazada`() {
-        val resultado = ValidadorPerfil.validar("Ana", "ana@example.com", "121")
-
-        assertEquals(ErrorPerfil.EDAD_FUERA_DE_RANGO, resultado.errorEdad)
     }
 }
