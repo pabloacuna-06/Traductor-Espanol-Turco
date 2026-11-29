@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.traductor_espanol_turco.data.AlmacenLocal
+import com.example.traductor_espanol_turco.data.Vibrador
 import com.example.traductor_espanol_turco.model.DatosVocabulario
 import com.example.traductor_espanol_turco.model.FavoritosUiState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +15,9 @@ import kotlinx.coroutines.launch
 class FavoritosViewModel(application: Application) : AndroidViewModel(application) {
 
     private val almacen = AlmacenLocal(application)
+
+    // Recurso nativo: vibración del teléfono al agregar un favorito
+    private val vibrador = Vibrador(application)
 
     private val _estado = MutableStateFlow(FavoritosUiState())
     val estado: StateFlow<FavoritosUiState> = _estado.asStateFlow()
@@ -30,7 +34,14 @@ class FavoritosViewModel(application: Application) : AndroidViewModel(applicatio
     // si la palabra ya es favorita la quita, y si no, la agrega.
     fun alternarFavorito(palabraId: Int) {
         val ids = _estado.value.idsFavoritos
-        val nuevos = if (palabraId in ids) ids - palabraId else ids + palabraId
+        val seAgrega = palabraId !in ids
+        val nuevos = if (seAgrega) ids + palabraId else ids - palabraId
+
+        // Vibra solo al agregar un favorito, no al quitarlo
+        if (seAgrega) {
+            vibrador.vibrarCorto()
+        }
+
         guardar(nuevos)
     }
 
