@@ -100,3 +100,27 @@ En Windows:
 ```
 gradlew.bat :app:assembleDebug
 ```
+## APK firmado de entrega
+
+Se entrega por separado el archivo `app-release.apk`, generado en modo release y firmado con la clave del equipo.
+
+Para instalarlo:
+
+1. Descargar o copiar el APK a un teléfono con Android 7.0 o superior.
+2. Abrir el archivo y, si Android lo solicita, permitir la instalación desde esa fuente.
+3. Completar la instalación y abrir ¡Hola Merhaba!
+
+No se necesita Android Studio, el código fuente ni la contraseña de firma para utilizar la aplicación.
+
+Si está instalada la versión de desarrollo, puede ser necesario desinstalarla porque utiliza una firma diferente. Al desinstalar se eliminan los datos locales de esa versión.
+
+El archivo de firma `.jks` y sus contraseñas se conservan fuera del repositorio.
+
+La optimización de release está desactivada para evitar el cierre al iniciar detectado durante las pruebas del APK firmado.
+
+## Validación de la entrega
+
+* Compilación y pruebas unitarias ejecutadas correctamente.
+* APK firmado instalado y probado en un teléfono Honor.
+* Verificados los dos idiomas, el perfil, los favoritos, la grabación, la reproducción y la vibración.
+* Verificada la consulta de países con internet y el mensaje de error sin conexión.
