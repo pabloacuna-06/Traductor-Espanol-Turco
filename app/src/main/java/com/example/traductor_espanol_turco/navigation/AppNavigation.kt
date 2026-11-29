@@ -160,7 +160,6 @@ fun AppNavigation() {
                 idioma = estado.idioma,
                 onCambiarNombre = perfilViewModel::cambiarNombre,
                 onCambiarCorreo = perfilViewModel::cambiarCorreo,
-                onCambiarEdad = perfilViewModel::cambiarEdad,
                 onGuardar = perfilViewModel::guardarPerfil,
                 onEditar = perfilViewModel::editarPerfil,
                 onVolver = {
