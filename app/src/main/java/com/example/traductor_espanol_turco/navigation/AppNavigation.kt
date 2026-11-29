@@ -131,6 +131,7 @@ fun AppNavigation() {
                 ?.getInt("palabraId") ?: -1
 
             DetallePalabraScreen(
+                idioma = estado.idioma,
                 esFavorito = palabraId in estadoFavoritos.idsFavoritos,
                 onToggleFavorito = { id ->
                     favoritosViewModel.alternarFavorito(id)

@@ -16,12 +16,44 @@ import java.io.File
 
 enum class EstadoAudio { Inactivo, Grabando, Reproduciendo }
 
+/** Errores de la pantalla de detalle, con su texto en español y en turco. */
+enum class ErrorDetalle(val espanol: String, val turco: String) {
+    PALABRA_NO_ENCONTRADA(
+        "No se encontró la palabra seleccionada.",
+        "Seçilen kelime bulunamadı."
+    ),
+    PERMISO_MICROFONO(
+        "Necesitas permitir el micrófono para grabar tu voz.",
+        "Sesini kaydetmek için mikrofona izin vermelisin."
+    ),
+    NO_SE_PUDO_GRABAR(
+        "No se pudo iniciar la grabación. Intenta nuevamente.",
+        "Kayıt başlatılamadı. Tekrar dene."
+    ),
+    GRABACION_CORTA(
+        "La grabación es muy corta. Mantén la grabación un poco más.",
+        "Kayıt çok kısa. Biraz daha uzun kaydet."
+    ),
+    SIN_GRABACION(
+        "Primero graba tu voz.",
+        "Önce sesini kaydet."
+    ),
+    ERROR_REPRODUCCION(
+        "Ocurrió un error al reproducir el audio.",
+        "Ses oynatılırken bir hata oluştu."
+    ),
+    NO_SE_PUDO_REPRODUCIR(
+        "No se pudo reproducir la grabación.",
+        "Kayıt oynatılamadı."
+    )
+}
+
 data class DetallePalabraUiState(
     val palabra: Palabra? = null,
     val estadoAudio: EstadoAudio = EstadoAudio.Inactivo,
     val hayGrabacion: Boolean = false,
     val permisoDenegado: Boolean = false,
-    val mensajeError: String? = null
+    val error: ErrorDetalle? = null
 )
 
 /**
@@ -46,7 +78,7 @@ class DetallePalabraViewModel(
         _estado.update {
             it.copy(
                 palabra = palabra,
-                mensajeError = if (palabra == null) "No se encontró la palabra seleccionada." else null
+                error = if (palabra == null) ErrorDetalle.PALABRA_NO_ENCONTRADA else null
             )
         }
     }
@@ -60,7 +92,7 @@ class DetallePalabraViewModel(
             _estado.update {
                 it.copy(
                     permisoDenegado = true,
-                    mensajeError = "Necesitas permitir el micrófono para grabar tu voz."
+                    error = ErrorDetalle.PERMISO_MICROFONO
                 )
             }
         }
@@ -83,14 +115,14 @@ class DetallePalabraViewModel(
             borrarArchivoAnterior()
             recorder = nuevo
             archivoAudio = archivo
-            _estado.update { it.copy(estadoAudio = EstadoAudio.Grabando, mensajeError = null) }
+            _estado.update { it.copy(estadoAudio = EstadoAudio.Grabando, error = null) }
         } catch (e: Exception) {
             liberarRecorder()
             archivo.delete()
             _estado.update {
                 it.copy(
                     estadoAudio = EstadoAudio.Inactivo,
-                    mensajeError = "No se pudo iniciar la grabación. Intenta nuevamente."
+                    error = ErrorDetalle.NO_SE_PUDO_GRABAR
                 )
             }
         }
@@ -101,7 +133,7 @@ class DetallePalabraViewModel(
         try {
             recorder?.stop()
             _estado.update {
-                it.copy(estadoAudio = EstadoAudio.Inactivo, hayGrabacion = true, mensajeError = null)
+                it.copy(estadoAudio = EstadoAudio.Inactivo, hayGrabacion = true, error = null)
             }
         } catch (e: RuntimeException) {
             // stop() falla si se detiene casi de inmediato (sin audio capturado)
@@ -111,7 +143,7 @@ class DetallePalabraViewModel(
                 it.copy(
                     estadoAudio = EstadoAudio.Inactivo,
                     hayGrabacion = false,
-                    mensajeError = "La grabación es muy corta. Mantén la grabación un poco más."
+                    error = ErrorDetalle.GRABACION_CORTA
                 )
             }
         } finally {
@@ -123,7 +155,7 @@ class DetallePalabraViewModel(
         val archivo = archivoAudio
         if (_estado.value.estadoAudio != EstadoAudio.Inactivo) return
         if (archivo == null || !archivo.exists()) {
-            _estado.update { it.copy(hayGrabacion = false, mensajeError = "Primero graba tu voz.") }
+            _estado.update { it.copy(hayGrabacion = false, error = ErrorDetalle.SIN_GRABACION) }
             return
         }
         try {
@@ -135,7 +167,7 @@ class DetallePalabraViewModel(
                     _estado.update {
                         it.copy(
                             estadoAudio = EstadoAudio.Inactivo,
-                            mensajeError = "Ocurrió un error al reproducir el audio."
+                            error = ErrorDetalle.ERROR_REPRODUCCION
                         )
                     }
                     true
@@ -144,13 +176,13 @@ class DetallePalabraViewModel(
                 start()
             }
             player = nuevo
-            _estado.update { it.copy(estadoAudio = EstadoAudio.Reproduciendo, mensajeError = null) }
+            _estado.update { it.copy(estadoAudio = EstadoAudio.Reproduciendo, error = null) }
         } catch (e: Exception) {
             liberarReproductor()
             _estado.update {
                 it.copy(
                     estadoAudio = EstadoAudio.Inactivo,
-                    mensajeError = "No se pudo reproducir la grabación."
+                    error = ErrorDetalle.NO_SE_PUDO_REPRODUCIR
                 )
             }
         }
@@ -164,7 +196,7 @@ class DetallePalabraViewModel(
     }
 
     fun limpiarError() {
-        _estado.update { it.copy(mensajeError = null) }
+        _estado.update { it.copy(error = null) }
     }
 
     private fun crearRecorder(): MediaRecorder =

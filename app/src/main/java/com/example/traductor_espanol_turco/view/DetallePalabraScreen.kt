@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -40,7 +41,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -49,28 +52,34 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.traductor_espanol_turco.model.Idioma
 import com.example.traductor_espanol_turco.viewmodel.DetallePalabraViewModel
+import com.example.traductor_espanol_turco.viewmodel.ErrorDetalle
 import com.example.traductor_espanol_turco.viewmodel.EstadoAudio
-import androidx.compose.animation.core.Animatable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 
 /**
  * Muestra la traducción, las frases y las opciones para practicar con audio.
+ * Todos los textos se muestran en el idioma elegido al inicio.
  *
+ * @param idioma idioma seleccionado por el usuario (español o turco).
  * @param esFavorito indica si la palabra está guardada como favorita.
  * @param onToggleFavorito permite agregar o quitar la palabra de favoritos.
  */
 @Composable
 fun DetallePalabraScreen(
+    idioma: Idioma,
     esFavorito: Boolean,
     onToggleFavorito: (Int) -> Unit,
     onVolver: () -> Unit,
     viewModel: DetallePalabraViewModel = viewModel()
 ) {
+    val esEspanol = idioma == Idioma.ESPANOL
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val palabra = estado.palabra
+
+    // Texto del error actual en el idioma elegido
+    val mensajeError = estado.error?.let { if (esEspanol) it.espanol else it.turco }
 
     // La tarjeta aparece suavemente al abrir una palabra.
     val opacidadTarjeta = remember(palabra?.id) { Animatable(0f) }
@@ -112,12 +121,18 @@ fun DetallePalabraScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        OutlinedButton(onClick = onVolver) {
-            Text("Volver a palabras")
-        }
+        Text(
+            text = if (esEspanol) "Detalle de la palabra" else "Kelime detayı",
+            style = MaterialTheme.typography.headlineMedium
+        )
 
         if (palabra == null) {
-            MensajeError(estado.mensajeError ?: "No se encontró la palabra.")
+            val error = estado.error ?: ErrorDetalle.PALABRA_NO_ENCONTRADA
+            MensajeError(
+                mensaje = if (esEspanol) error.espanol else error.turco,
+                esEspanol = esEspanol
+            )
+            BotonVolver(esEspanol = esEspanol, onVolver = onVolver)
             return@Column
         }
 
@@ -130,17 +145,23 @@ fun DetallePalabraScreen(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text("Español", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    if (esEspanol) "Español" else "İspanyolca",
+                    style = MaterialTheme.typography.labelMedium
+                )
                 Text(palabra.espanol, style = MaterialTheme.typography.headlineMedium)
                 Text(palabra.fraseEspanol, style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
-                Text("Türkçe", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    if (esEspanol) "Turco" else "Türkçe",
+                    style = MaterialTheme.typography.labelMedium
+                )
                 Text(palabra.turco, style = MaterialTheme.typography.headlineMedium)
                 Text(palabra.fraseTurco, style = MaterialTheme.typography.bodyLarge)
             }
         }
 
-        // Agrega o quita la palabra de favoritos.
+        // Agrega o quita la palabra de favoritos (al agregar, el teléfono vibra).
         OutlinedButton(
             onClick = { onToggleFavorito(palabra.id) },
             modifier = Modifier.fillMaxWidth()
@@ -150,20 +171,30 @@ fun DetallePalabraScreen(
                 contentDescription = null
             )
             Spacer(Modifier.padding(horizontal = 4.dp))
-            Text(if (esFavorito) "Quitar de favoritos" else "Agregar a favoritos")
+            Text(
+                when {
+                    esFavorito && esEspanol -> "Quitar de favoritos"
+                    esFavorito -> "Favorilerden çıkar"
+                    esEspanol -> "Agregar a favoritos"
+                    else -> "Favorilere ekle"
+                }
+            )
         }
 
-        Text("Practica tu pronunciación", style = MaterialTheme.typography.titleMedium)
+        Text(
+            if (esEspanol) "Practica tu pronunciación" else "Telaffuzunu çalış",
+            style = MaterialTheme.typography.titleMedium
+        )
 
         if (grabando) {
             Text(
-                "● Grabando...",
+                if (esEspanol) "● Grabando..." else "● Kaydediliyor...",
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.alpha(alphaPulso)
             )
         }
         if (reproduciendo) {
-            Text("Reproduciendo tu grabación...")
+            Text(if (esEspanol) "Reproduciendo tu grabación..." else "Kaydın oynatılıyor...")
         }
 
         Row(
@@ -187,7 +218,7 @@ fun DetallePalabraScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = colorGrabar),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Grabar")
+                    Text(if (esEspanol) "Grabar" else "Kaydı başlat")
                 }
             } else {
                 Button(
@@ -195,7 +226,7 @@ fun DetallePalabraScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = colorGrabar),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Detener")
+                    Text(if (esEspanol) "Detener" else "Durdur")
                 }
             }
 
@@ -206,26 +237,26 @@ fun DetallePalabraScreen(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                    Text("Reproducir")
+                    Text(if (esEspanol) "Reproducir" else "Oynat")
                 }
             } else {
                 OutlinedButton(
                     onClick = { viewModel.detenerReproduccion() },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Detener")
+                    Text(if (esEspanol) "Detener" else "Durdur")
                 }
             }
         }
 
         // Mensajes de error con ícono (permiso rechazado, errores de audio).
         AnimatedVisibility(
-            visible = estado.mensajeError != null,
+            visible = mensajeError != null,
             enter = fadeIn(tween(300)) + expandVertically(tween(300)),
             exit = fadeOut(tween(200)) + shrinkVertically(tween(200))
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MensajeError(estado.mensajeError ?: "")
+                MensajeError(mensaje = mensajeError.orEmpty(), esEspanol = esEspanol)
                 if (estado.permisoDenegado) {
                     OutlinedButton(onClick = {
                         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -233,23 +264,36 @@ fun DetallePalabraScreen(
                         }
                         context.startActivity(intent)
                     }) {
-                        Text("Abrir ajustes de la app")
+                        Text(if (esEspanol) "Abrir ajustes de la app" else "Uygulama ayarlarını aç")
                     }
                 }
             }
         }
+
+        // Botón Volver al final, igual que en Perfil y Favoritos
+        BotonVolver(esEspanol = esEspanol, onVolver = onVolver)
     }
 }
 
 @Composable
-private fun MensajeError(mensaje: String) {
+private fun BotonVolver(esEspanol: Boolean, onVolver: () -> Unit) {
+    Button(
+        onClick = onVolver,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(if (esEspanol) "Volver a palabras" else "Kelimelere dön")
+    }
+}
+
+@Composable
+private fun MensajeError(mensaje: String, esEspanol: Boolean) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(
             imageVector = Icons.Filled.Warning,
-            contentDescription = "Error",
+            contentDescription = if (esEspanol) "Error" else "Hata",
             tint = MaterialTheme.colorScheme.error
         )
         Text(mensaje, color = MaterialTheme.colorScheme.error)
