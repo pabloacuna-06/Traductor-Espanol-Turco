@@ -31,7 +31,6 @@ fun PerfilScreen(
     idioma: Idioma,
     onCambiarNombre: (String) -> Unit,
     onCambiarCorreo: (String) -> Unit,
-    onCambiarEdad: (String) -> Unit,
     onGuardar: () -> Unit,
     onEditar: () -> Unit,
     onVolver: () -> Unit
@@ -46,7 +45,6 @@ fun PerfilScreen(
                 esEspanol = esEspanol,
                 onCambiarNombre = onCambiarNombre,
                 onCambiarCorreo = onCambiarCorreo,
-                onCambiarEdad = onCambiarEdad,
                 onGuardar = onGuardar,
                 onVolver = onVolver
             )
@@ -67,7 +65,6 @@ private fun FormularioPerfil(
     esEspanol: Boolean,
     onCambiarNombre: (String) -> Unit,
     onCambiarCorreo: (String) -> Unit,
-    onCambiarEdad: (String) -> Unit,
     onGuardar: () -> Unit,
     onVolver: () -> Unit
 ) {
@@ -98,15 +95,6 @@ private fun FormularioPerfil(
             esEspanol = esEspanol,
             tipoTeclado = KeyboardType.Email,
             onCambio = onCambiarCorreo
-        )
-
-        CampoPerfil(
-            valor = estado.edad,
-            etiqueta = if (esEspanol) "Edad" else "Yaş",
-            error = estado.errorEdad,
-            esEspanol = esEspanol,
-            tipoTeclado = KeyboardType.Number,
-            onCambio = onCambiarEdad
         )
 
         // Animación: el mensaje de guardado aparece y desaparece suavemente
@@ -161,7 +149,6 @@ private fun ResumenPerfil(
             ) {
                 Text(if (esEspanol) "Nombre: ${estado.nombre}" else "Ad: ${estado.nombre}")
                 Text(if (esEspanol) "Correo: ${estado.correo}" else "E-posta: ${estado.correo}")
-                Text(if (esEspanol) "Edad: ${estado.edad} años" else "Yaş: ${estado.edad}")
             }
         }
 
