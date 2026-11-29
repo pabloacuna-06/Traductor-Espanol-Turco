@@ -28,7 +28,6 @@ class PerfilViewModel(application: Application) : AndroidViewModel(application) 
             _estado.value = PerfilUiState(
                 nombre = perfil.nombre,
                 correo = perfil.correo,
-                edad = perfil.edad,
                 // Si ya hay un perfil guardado, se muestra el resumen y no el formulario
                 modoEdicion = perfil.nombre.isEmpty()
             )
@@ -47,24 +46,18 @@ class PerfilViewModel(application: Application) : AndroidViewModel(application) 
         _estado.update { it.copy(correo = nuevo, errorCorreo = null, guardado = false) }
     }
 
-    fun cambiarEdad(nuevo: String) {
-        _estado.update { it.copy(edad = nuevo, errorEdad = null, guardado = false) }
-    }
-
     fun guardarPerfil() {
         val actual = _estado.value
         val nombre = actual.nombre.trim()
         val correo = actual.correo.trim()
-        val edad = actual.edad.trim()
 
-        val validacion = ValidadorPerfil.validar(nombre, correo, edad)
+        val validacion = ValidadorPerfil.validar(nombre, correo)
 
         if (!validacion.esValido) {
             _estado.update {
                 it.copy(
                     errorNombre = validacion.errorNombre,
                     errorCorreo = validacion.errorCorreo,
-                    errorEdad = validacion.errorEdad,
                     guardado = false
                 )
             }
@@ -72,13 +65,12 @@ class PerfilViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         viewModelScope.launch {
-            almacen.guardarPerfil(Perfil(nombre, correo, edad))
+            almacen.guardarPerfil(Perfil(nombre, correo))
         }
         _estado.update {
             it.copy(
                 nombre = nombre,
                 correo = correo,
-                edad = edad,
                 guardado = true,
                 modoEdicion = false
             )
